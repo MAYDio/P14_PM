@@ -1,0 +1,14 @@
+# Versi di bawah adalah versi yang dipakai untuk menguji kode ini (Python 3.13.18).
+# Setelah eksperimen FINAL Anda jalan, jalankan `pip freeze > requirements-lock.txt` dan
+# bandingkan dengan outputs/logs/environment.json (dicatat otomatis tiap run).
+numpy==2.4.6
+pandas==2.2.3
+scikit-learn==1.6.1
+scipy==1.16.3
+matplotlib==3.10.0
+PyYAML==6.0.5
+joblib==1.6.0
+# Opsional: dibaca bila data mentah berformat parquet (VTuber 1B edisi penuh)
+pyarrow
+# Opsional: mengunduh data dari Kaggle (jangan commit kaggle.json)
+kaggle

@@ -1,0 +1,62 @@
+# ======================================================================
+# Satu-satunya tempat parameter eksperimen. Ubah di sini, bukan di kode.
+# Semua tahap (audit -> split -> cv -> final) membaca berkas ini.
+# ======================================================================
+project:
+  name: uas-vtuber-ml
+  seed: 42                    # dipakai untuk split, CV, model, bootstrap
+
+data:
+  raw_path: data/raw/dataset.csv   # tabel siap-model (1 baris = 1 unit analisis); lihat data/README.md
+  id_column: row_id                # pengenal unik tiap unit analisis
+  target: target                   # kolom label (klasifikasi)
+  group_column: channelId          # unit pemisah split = KANAL -> bulan-bulan kanal yang sama tidak terpecah train/test
+  numeric_features:
+    - log_chats
+    - member_share
+    - log_unique_chatters
+    - chats_per_chatter
+    - member_chatter_share
+    - deletion_rate
+    - banned_rate
+    - log_superchats
+    - log_unique_superchatters
+    - avg_sc_msg_len
+  categorical_features: [affiliation, mostFrequentCurrency]
+  segment_columns: [affiliation]   # analisis galat per-afiliasi
+  cat_min_frequency: 5             # kategori langka digabung ke "infrequent"
+
+split:
+  test_size: 0.2                   # porsi test (dipisah per grup, stratifikasi target)
+
+cv:
+  n_splits: 5                      # StratifiedGroupKFold pada data TRAIN saja
+
+metrics:
+  primary: f1_macro                # dasar pemilihan model (dari validasi, bukan test)
+  secondary: [balanced_accuracy, accuracy]
+
+models:                            # hiperparameter default; tuning dilakukan di tugas P12
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+    class_weight: balanced
+  random_forest:
+    n_estimators: 200
+    min_samples_leaf: 2
+    class_weight: balanced
+  hist_gradient_boosting:
+    max_iter: 200
+    learning_rate: 0.1
+
+error_analysis:
+  min_support: 30                  # ukuran minimum segmen agar dilaporkan
+  top_k: 5
+
+bootstrap:
+  n_resamples: 500                 # bootstrap per-grup untuk interval keyakinan skor test
+  ci: 0.95
+
+output:
+  dir: outputs
+  processed_dir: data/processed
